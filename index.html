@@ -5,139 +5,1080 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DRvalut — Zero-Knowledge Privacy Vault for Android</title>
   <meta name="description" content="DRvalut encrypts your private photos, videos, and documents locally with AES-256-GCM and SQLCipher, with optional hidden Google Drive appDataFolder backup." />
+  <link rel="canonical" href="https://supportdartv.github.io/wallet-releases/" />
   <link rel="icon" type="image/png" href="logo.png" />
   <style>
     :root {
-      --bg: #080d11;
-      --card: #101820;
-      --border: #20303d;
-      --text: #e8f1f5;
-      --muted: #93a7b8;
-      --accent: #38bdf8;
+      --bg: #050814;
+      --surface: rgba(15, 23, 42, 0.62);
+      --surface-strong: rgba(17, 25, 48, 0.82);
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f1f5f9;
+      --muted: #a6b5cc;
+      --cyan: #22d3ee;
+      --blue: #3b82f6;
+      --violet: #a855f7;
+      --pink: #ec4899;
       --emerald: #10b981;
+      --amber: #f59e0b;
+      --radius: 20px;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: var(--bg);
+      background-color: var(--bg);
       color: var(--text);
-      line-height: 1.6;
-      padding: 32px 20px;
+      line-height: 1.65;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
     }
-    main { max-width: 760px; margin: 0 auto; }
-    header {
+
+    a {
+      color: var(--cyan);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    a:hover {
+      color: #67e8f9;
+    }
+
+    code {
+      color: #7dd3fc;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.87em;
+    }
+
+    /* Animated Scroll Progress Bar */
+    .scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--violet), var(--pink), var(--emerald));
+      background-size: 200% 100%;
+      animation: gradientShift 4s linear infinite;
+      z-index: 1000;
+    }
+
+    /* Animated Aurora Background Orbs */
+    .aurora-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(95px);
+      opacity: 0.38;
+      will-change: transform;
+    }
+
+    .orb-1 {
+      width: 520px;
+      height: 520px;
+      background: radial-gradient(circle, var(--cyan), transparent 70%);
+      top: -140px;
+      left: -100px;
+      animation: floatOrb1 16s ease-in-out infinite alternate;
+    }
+
+    .orb-2 {
+      width: 560px;
+      height: 560px;
+      background: radial-gradient(circle, var(--violet), transparent 70%);
+      top: 12%;
+      right: -140px;
+      animation: floatOrb2 20s ease-in-out infinite alternate;
+    }
+
+    .orb-3 {
+      width: 480px;
+      height: 480px;
+      background: radial-gradient(circle, var(--pink), transparent 70%);
+      bottom: 8%;
+      left: 15%;
+      opacity: 0.24;
+      animation: floatOrb3 22s ease-in-out infinite alternate;
+    }
+
+    .orb-4 {
+      width: 440px;
+      height: 440px;
+      background: radial-gradient(circle, var(--emerald), transparent 70%);
+      bottom: -120px;
+      right: 10%;
+      opacity: 0.26;
+      animation: floatOrb1 18s ease-in-out infinite alternate-reverse;
+    }
+
+    /* Subtle Grid Overlay */
+    .grid-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(circle at 50% 25%, black 35%, transparent 85%);
+    }
+
+    /* Sticky Glass Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(5, 8, 20, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 14px 22px;
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 16px;
-      margin-bottom: 32px;
+      flex-wrap: wrap;
     }
-    header img {
-      width: 64px;
-      height: 64px;
-      border-radius: 16px;
-      border: 1px solid var(--border);
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      color: var(--text);
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
     }
-    h1 { font-size: 2rem; letter-spacing: -0.02em; }
-    .tagline { color: var(--emerald); font-size: 0.95rem; font-weight: 600; }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 24px;
-      margin-bottom: 20px;
+
+    .brand img {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.35);
+      object-fit: cover;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    h2 { font-size: 1.2rem; margin-bottom: 12px; color: var(--text); }
-    p, li { color: var(--muted); font-size: 0.98rem; }
-    ul { padding-left: 20px; display: grid; gap: 8px; }
-    a { color: var(--accent); text-decoration: none; }
-    a:hover { text-decoration: underline; }
+
+    .brand:hover img {
+      transform: scale(1.08) rotate(-4deg);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 7px 13px;
+      border-radius: 999px;
+      transition: all 0.22s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .nav-links a.nav-cta {
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.18), rgba(168, 85, 247, 0.2));
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      color: #e0f2fe;
+    }
+
+    .nav-links a.nav-cta:hover {
+      border-color: var(--cyan);
+      box-shadow: 0 0 20px rgba(34, 211, 238, 0.28);
+    }
+
+    main {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 42px 22px 80px;
+    }
+
+    /* Hero Section */
+    .hero {
+      text-align: center;
+      padding: 36px 16px 52px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .logo-wrap {
+      position: relative;
+      margin-bottom: 26px;
+      animation: heroFloat 5s ease-in-out infinite;
+    }
+
+    .logo-ring {
+      position: absolute;
+      inset: -10px;
+      border-radius: 34px;
+      background: conic-gradient(from 0deg, var(--cyan), var(--violet), var(--pink), var(--emerald), var(--cyan));
+      filter: blur(18px);
+      opacity: 0.65;
+      animation: spinSlow 8s linear infinite;
+      z-index: 0;
+    }
+
+    .hero-logo {
+      position: relative;
+      z-index: 1;
+      width: 112px;
+      height: 112px;
+      border-radius: 28px;
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      object-fit: cover;
+      display: block;
+      background: #0b1120;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(34, 211, 238, 0.14));
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      padding: 6px 16px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+      box-shadow: 0 0 24px rgba(16, 185, 129, 0.18);
+    }
+
+    .badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+      animation: pulseDot 2s ease-in-out infinite;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.3rem, 5.8vw, 3.8rem);
+      font-weight: 850;
+      letter-spacing: -0.035em;
+      line-height: 1.1;
+      margin-bottom: 18px;
+      max-width: 780px;
+    }
+
+    .gradient-text {
+      background: linear-gradient(90deg, #38bdf8, #a855f7, #ec4899, #34d399, #38bdf8);
+      background-size: 260% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: gradientShift 7s linear infinite;
+    }
+
+    .hero p {
+      max-width: 650px;
+      color: var(--muted);
+      font-size: 1.08rem;
+      margin-bottom: 30px;
+    }
+
+    /* Buttons */
     .actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
-      margin-top: 16px;
+      justify-content: center;
+      gap: 14px;
     }
+
     .btn {
-      display: inline-block;
-      padding: 12px 20px;
-      border-radius: 12px;
-      font-weight: 600;
-      font-size: 0.95rem;
-      background: var(--accent);
-      color: #06131c;
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 14px 26px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 0.97rem;
+      color: #ffffff;
+      background: linear-gradient(135deg, #06b6d4, #6366f1, #ec4899);
+      background-size: 200% 200%;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 10px 30px rgba(99, 102, 241, 0.35);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, background-position 0.4s ease;
     }
+
+    .btn::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 65%;
+      height: 100%;
+      background: linear-gradient(110deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+      transform: skewX(-22deg);
+      animation: btnShimmer 3.8s ease-in-out infinite;
+    }
+
+    .btn:hover {
+      color: #ffffff;
+      transform: translateY(-3px) scale(1.02);
+      background-position: 100% 50%;
+      box-shadow: 0 16px 38px rgba(236, 72, 153, 0.38);
+    }
+
     .btn.secondary {
-      background: transparent;
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .btn.secondary::after {
+      display: none;
+    }
+
+    .btn.secondary:hover {
+      border-color: var(--cyan);
+      background: rgba(34, 211, 238, 0.12);
+      box-shadow: 0 12px 30px rgba(34, 211, 238, 0.22);
+    }
+
+    .release-pill {
+      margin-top: 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
       border: 1px solid var(--border);
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    /* Section Headers */
+    .section-block {
+      margin-top: 68px;
+      scroll-margin-top: 86px;
+    }
+
+    .section-head {
+      margin-bottom: 24px;
+    }
+
+    .section-eyebrow {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--cyan);
+      margin-bottom: 6px;
+    }
+
+    .section-title {
+      font-size: clamp(1.55rem, 3vw, 2rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+    }
+
+    /* Interactive Glow Cards */
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 18px;
+    }
+
+    .glow-card {
+      position: relative;
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px;
+      overflow: hidden;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.28s ease;
+    }
+
+    .glow-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        340px circle at var(--mx, 50%) var(--my, 50%),
+        rgba(34, 211, 238, 0.16),
+        transparent 65%
+      );
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+
+    .glow-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(255, 255, 255, 0.24);
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.35);
+    }
+
+    .glow-card:hover::before {
+      opacity: 1;
+    }
+
+    .icon-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 16px;
+      color: #ffffff;
+      font-size: 1.25rem;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+    }
+
+    .ic-cyan { background: linear-gradient(135deg, #06b6d4, #2563eb); }
+    .ic-violet { background: linear-gradient(135deg, #8b5cf6, #ec4899); }
+    .ic-emerald { background: linear-gradient(135deg, #10b981, #06b6d4); }
+    .ic-amber { background: linear-gradient(135deg, #f59e0b, #ef4444); }
+    .ic-pink { background: linear-gradient(135deg, #ec4899, #8b5cf6); }
+    .ic-blue { background: linear-gradient(135deg, #3b82f6, #10b981); }
+
+    .glow-card h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 8px;
       color: var(--text);
     }
+
+    .glow-card p,
+    .glow-card li {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    /* Animated Gradient Border Download Panel */
+    .download-wrapper {
+      position: relative;
+      padding: 2px;
+      border-radius: 24px;
+      background: linear-gradient(120deg, var(--cyan), var(--violet), var(--pink), var(--emerald), var(--cyan));
+      background-size: 300% 300%;
+      animation: gradientShift 6s ease infinite;
+      box-shadow: 0 20px 55px rgba(56, 189, 248, 0.18);
+    }
+
+    .download-box {
+      background: rgba(8, 13, 28, 0.92);
+      backdrop-filter: blur(18px);
+      border-radius: 22px;
+      padding: 32px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .download-info h3 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .download-info p {
+      color: var(--muted);
+      font-size: 0.96rem;
+      max-width: 530px;
+    }
+
+    .download-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* Privacy Policy Layout */
+    .policy-meta {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 20px;
+    }
+
+    .policy-stack {
+      display: grid;
+      gap: 16px;
+    }
+
+    .policy-card {
+      background: var(--surface-strong);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--cyan);
+      border-radius: 16px;
+      padding: 24px 26px;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .policy-card:nth-child(2) { border-left-color: var(--violet); }
+    .policy-card:nth-child(3) { border-left-color: var(--pink); }
+    .policy-card:nth-child(4) { border-left-color: var(--emerald); }
+    .policy-card:nth-child(5) { border-left-color: var(--amber); }
+    .policy-card:nth-child(6) { border-left-color: var(--blue); }
+
+    .policy-card:hover {
+      transform: translateX(4px);
+    }
+
+    .policy-card h3 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+
+    .policy-card p,
+    .policy-card li {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 8px;
+    }
+
+    .policy-card ul {
+      padding-left: 20px;
+      display: grid;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    /* Footer */
     footer {
-      margin-top: 32px;
-      padding-top: 16px;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 28px 22px 44px;
       border-top: 1px solid var(--border);
       color: var(--muted);
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
-      gap: 12px;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+
+    /* Scroll Reveal Animations */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Keyframes */
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    @keyframes heroFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    @keyframes spinSlow {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.45); opacity: 0.65; }
+    }
+
+    @keyframes btnShimmer {
+      0%, 60% { left: -120%; }
+      100% { left: 160%; }
+    }
+
+    @keyframes floatOrb1 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(70px, 60px) scale(1.14); }
+    }
+
+    @keyframes floatOrb2 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(-80px, 70px) scale(1.12); }
+    }
+
+    @keyframes floatOrb3 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(60px, -60px) scale(1.15); }
+    }
+
+    @media (max-width: 640px) {
+      .download-box {
+        padding: 24px 20px;
+      }
+      .nav-inner {
+        justify-content: center;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+      .reveal {
+        opacity: 1;
+        transform: none;
+      }
     }
   </style>
 </head>
 <body>
-  <main>
-    <header>
-      <img src="logo.png" alt="DRvalut app icon" />
-      <div>
-        <h1>DRvalut</h1>
-        <div class="tagline">Zero-Knowledge Privacy Vault for Android</div>
+
+  <div class="scroll-progress" id="scroll-progress"></div>
+
+  <!-- Vibrant Animated Aurora Backdrop -->
+  <div class="aurora-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="orb orb-4"></div>
+  </div>
+  <div class="grid-overlay" aria-hidden="true"></div>
+
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a class="brand" href="#top">
+        <img src="logo.png" alt="DRvalut logo" />
+        <span>DRvalut</span>
+      </a>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#download">Download</a>
+        <a href="#google-api">Google API</a>
+        <a href="#privacy">Privacy Policy</a>
+        <a class="nav-cta" href="https://github.com/supportdartv/wallet-releases" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
+      </div>
+    </div>
+  </nav>
+
+  <main id="top">
+    <!-- Hero -->
+    <header class="hero">
+      <div class="logo-wrap">
+        <div class="logo-ring" aria-hidden="true"></div>
+        <img class="hero-logo" src="logo.png" alt="DRvalut app icon" />
+      </div>
+
+      <div class="badge">
+        <span class="badge-dot"></span>
+        Zero-Knowledge Privacy Vault for Android
+      </div>
+
+      <h1>
+        Protect Your Private Files with
+        <span class="gradient-text">Zero-Knowledge Security</span>
+      </h1>
+
+      <p>
+        DRvalut encrypts your private photos, videos, and documents locally on your Android
+        device with AES-256-GCM and SQLCipher before anything is saved or backed up.
+      </p>
+
+      <div class="actions">
+        <a
+          id="hero-download-btn"
+          class="btn"
+          href="https://github.com/supportdartv/wallet-releases/releases/latest"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>Download Latest APK</span>
+        </a>
+
+        <a
+          class="btn secondary"
+          href="https://github.com/supportdartv/wallet-releases"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          View GitHub Repository
+        </a>
+
+        <a class="btn secondary" href="#privacy">Privacy Policy</a>
+      </div>
+
+      <div id="release-status" class="release-pill">
+        Checking latest release from GitHub…
       </div>
     </header>
 
-    <section class="card">
-      <h2>About DRvalut</h2>
-      <p>
-        DRvalut protects private photos, videos, and documents using on-device
-        zero-knowledge encryption. Your files and Master Passphrase are encrypted
-        locally on your Android device before anything is saved or backed up.
-      </p>
-      <div class="actions">
-        <!-- Update 'supportdartv' URL below with your public releases repo, e.g. https://github.com/supportdartv/<public-releases-repo>/releases/latest -->
-        <a class="btn" href="https://github.com/supportdartv">View Releases on GitHub</a>
-        <a class="btn secondary" href="privacy.html">Privacy Policy</a>
+    <!-- Security & Privacy Features -->
+    <section id="features" class="section-block">
+      <div class="section-head reveal">
+        <span class="section-eyebrow">Built for Total Privacy</span>
+        <h2 class="section-title">Security &amp; Privacy Features</h2>
+      </div>
+
+      <div class="feature-grid">
+        <article class="glow-card reveal">
+          <div class="icon-badge ic-cyan" aria-hidden="true">🔐</div>
+          <h3>Zero-Knowledge Encryption</h3>
+          <p>
+            Random 256-bit Data Encryption Key (DEK) wrapped via PBKDF2-HMAC-SHA256
+            (210,000 iterations) and AES-256-GCM.
+          </p>
+        </article>
+
+        <article class="glow-card reveal">
+          <div class="icon-badge ic-violet" aria-hidden="true">🗄️</div>
+          <h3>Encrypted Local Vault</h3>
+          <p>
+            Streaming AES-256-GCM file encryption (Google Tink) paired with an encrypted
+            SQLCipher metadata database.
+          </p>
+        </article>
+
+        <article class="glow-card reveal">
+          <div class="icon-badge ic-emerald" aria-hidden="true">☁️</div>
+          <h3>Optional Hidden Drive Backup</h3>
+          <p>
+            Requests only the <code>drive.appdata</code> scope so encrypted backups live
+            inside your own hidden app folder—never regular Drive files.
+          </p>
+        </article>
+
+        <article class="glow-card reveal">
+          <div class="icon-badge ic-amber" aria-hidden="true">✈️</div>
+          <h3>Offline Local-Only Mode</h3>
+          <p>
+            Works completely offline on your Android device without ever signing in to Google.
+          </p>
+        </article>
+
+        <article class="glow-card reveal">
+          <div class="icon-badge ic-pink" aria-hidden="true">🛡️</div>
+          <h3>Minimal Permissions</h3>
+          <p>
+            Uses Android Photo Picker and Storage Access Framework (SAF) with zero broad
+            storage permissions.
+          </p>
+        </article>
+
+        <article class="glow-card reveal">
+          <div class="icon-badge ic-blue" aria-hidden="true">🚫</div>
+          <h3>Capture Protection</h3>
+          <p>
+            Enforces <code>FLAG_SECURE</code> in release builds to block screenshots,
+            screen recording, and recent-apps previews.
+          </p>
+        </article>
       </div>
     </section>
 
-    <section class="card">
-      <h2>Security &amp; Privacy Features</h2>
-      <ul>
-        <li><strong>Zero-Knowledge Encryption:</strong> Random 256-bit Data Encryption Key (DEK) wrapped via PBKDF2-HMAC-SHA256 (210,000 iterations) and AES-256-GCM.</li>
-        <li><strong>Encrypted Local Vault:</strong> Streaming AES-256-GCM file encryption (Google Tink) and SQLCipher encrypted metadata database.</li>
-        <li><strong>Optional Hidden Google Drive Backup:</strong> Requests only the <code>drive.appdata</code> scope so encrypted backups are stored inside each user's own hidden app folder—never regular Drive files.</li>
-        <li><strong>Offline Local-Only Mode:</strong> Works completely offline without signing in to Google.</li>
-        <li><strong>Minimal Permissions:</strong> Uses Android Photo Picker and Storage Access Framework (no broad storage permissions).</li>
-        <li><strong>Capture Protection:</strong> Enforces <code>FLAG_SECURE</code> in release builds to block screenshots and screen recording.</li>
-      </ul>
+    <!-- Direct Download & Repo Section -->
+    <section id="download" class="section-block reveal">
+      <div class="section-head">
+        <span class="section-eyebrow">Direct Official Release</span>
+        <h2 class="section-title">Download &amp; Repository</h2>
+      </div>
+
+      <div class="download-wrapper">
+        <div class="download-box">
+          <div class="download-info">
+            <h3>Get DRvalut for Android</h3>
+            <p id="download-details">
+              Download the signed APK directly from the official GitHub Releases repository.
+              Always verify you are downloading from <code>supportdartv/wallet-releases</code>.
+            </p>
+          </div>
+          <div class="download-links">
+            <a
+              id="direct-apk-btn"
+              class="btn"
+              href="https://github.com/supportdartv/wallet-releases/releases/latest"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Direct APK Download
+            </a>
+            <a
+              class="btn secondary"
+              href="https://github.com/supportdartv/wallet-releases/releases"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              All Releases
+            </a>
+            <a
+              class="btn secondary"
+              href="https://github.com/supportdartv/wallet-releases"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              GitHub Repo
+            </a>
+          </div>
+        </div>
+      </div>
     </section>
 
-    <section class="card">
-      <h2>Google API Data Usage</h2>
-      <p>
-        When a user explicitly opts into cloud backup, DRvalut uses Google Sign-In and
-        the non-sensitive <code>https://www.googleapis.com/auth/drive.appdata</code> scope
-        solely to upload, restore, and delete the user's own encrypted vault blobs inside
-        their private Google Drive <code>appDataFolder</code>. DRvalut has no backend
-        server and cannot view, sell, or share user data.
-      </p>
+    <!-- Google API Data Usage -->
+    <section id="google-api" class="section-block reveal">
+      <div class="section-head">
+        <span class="section-eyebrow">Transparency</span>
+        <h2 class="section-title">Google API Data Usage</h2>
+      </div>
+
+      <div class="glow-card">
+        <p>
+          When a user explicitly opts into cloud backup, DRvalut uses Google Sign-In and
+          the non-sensitive <code>https://www.googleapis.com/auth/drive.appdata</code> scope
+          solely to upload, restore, and delete the user's own encrypted vault blobs inside
+          their private Google Drive <code>appDataFolder</code>. DRvalut has no backend
+          server and cannot view, sell, or share user data.
+        </p>
+      </div>
     </section>
 
-    <footer>
-      <span>© 2026 DRvalut</span>
-      <span>
-        <a href="privacy.html">Privacy Policy</a> ·
+    <!-- Full Privacy Policy -->
+    <section id="privacy" class="section-block">
+      <div class="section-head reveal">
+        <span class="section-eyebrow">Legal &amp; Compliance</span>
+        <h2 class="section-title">Privacy Policy</h2>
+      </div>
+
+      <p class="policy-meta reveal">
+        Effective date: December 28, 2026 · Contact:
         <a href="mailto:support.dartv.in@gmail.com">support.dartv.in@gmail.com</a>
-      </span>
-    </footer>
+      </p>
+
+      <div class="policy-stack">
+        <article class="policy-card reveal">
+          <h3>1. Zero-Knowledge Architecture</h3>
+          <p>
+            DRvalut is a privacy-first Android application built on a strict zero-knowledge model.
+            The developer operates no backend servers and never collects, views, stores, sells,
+            or transmits your Master Passphrase, encryption keys, filenames, or decrypted files.
+          </p>
+        </article>
+
+        <article class="policy-card reveal">
+          <h3>2. Data Stored Locally on Your Device</h3>
+          <ul>
+            <li>Imported photos, videos, and documents are encrypted on-device with AES-256-GCM (Google Tink streaming encryption) under obfuscated random filenames.</li>
+            <li>Vault metadata and pinned app references are stored inside an encrypted SQLCipher database whose key is derived only in memory while unlocked.</li>
+            <li>Optional biometric unlock stores an encrypted key copy protected by the Android Keystore hardware enclave.</li>
+            <li>Release builds enforce <code>FLAG_SECURE</code> to block screenshots, screen recording, and recent-apps previews.</li>
+          </ul>
+        </article>
+
+        <article class="policy-card reveal">
+          <h3>3. Permissions Used</h3>
+          <ul>
+            <li><code>INTERNET</code> &amp; <code>ACCESS_NETWORK_STATE</code>: Used solely for optional Google Drive backup sync and checking GitHub Releases for app updates.</li>
+            <li><code>USE_BIOMETRIC</code>: Used solely for optional local biometric unlock.</li>
+            <li>No broad storage permissions (<code>READ_EXTERNAL_STORAGE</code>, <code>WRITE_EXTERNAL_STORAGE</code>, <code>READ_MEDIA_*</code>, or <code>MANAGE_EXTERNAL_STORAGE</code>) are requested. All file selection uses the Android Photo Picker and Storage Access Framework (SAF).</li>
+            <li>Uses a scoped <code>LAUNCHER</code> query filter (no <code>QUERY_ALL_PACKAGES</code>) solely to display launchable apps inside the private Apps tab.</li>
+          </ul>
+        </article>
+
+        <article class="policy-card reveal">
+          <h3>4. Google Sign-In &amp; Google Drive (<code>drive.appdata</code>)</h3>
+          <p>
+            Google Sign-In and Drive backup are completely optional; users may also choose
+            <strong>Continue Offline (Local Only)</strong>. When enabled, DRvalut requests only:
+          </p>
+          <ul>
+            <li>Basic profile/email via Android Credential Manager to identify the user's account inside the app.</li>
+            <li><code>https://www.googleapis.com/auth/drive.appdata</code> to store, update, and delete encrypted backup blobs inside the user's own hidden Google Drive application data folder (<code>appDataFolder</code>).</li>
+          </ul>
+          <p>
+            DRvalut cannot view, read, modify, or delete any regular files in a user's Google Drive.
+            All backup data stays encrypted before leaving the device and counts toward the user's own
+            Google Drive storage quota.
+          </p>
+          <p>
+            DRvalut's use and transfer of information received from Google APIs adheres to the
+            <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer">Google API Services User Data Policy</a>,
+            including the Limited Use requirements. We do not use Google user data for advertising,
+            analytics, or AI/ML model training.
+          </p>
+        </article>
+
+        <article class="policy-card reveal">
+          <h3>5. Data Deletion &amp; Revoking Access</h3>
+          <p>
+            At any time, open <strong>Settings → Danger Zone → Delete Account &amp; All Cloud Data</strong> inside DRvalut to:
+          </p>
+          <ul>
+            <li>Delete every encrypted blob stored in your Google Drive <code>appDataFolder</code>.</li>
+            <li>Revoke Google OAuth access tokens and sign out.</li>
+            <li>Overwrite and erase local encrypted vault files, thumbnails, the SQLCipher database, and Android Keystore keys.</li>
+          </ul>
+          <p>
+            You may also revoke DRvalut's access anytime from your
+            <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">Google Account Permissions</a> page.
+          </p>
+        </article>
+
+        <article class="policy-card reveal">
+          <h3>6. Changes &amp; Contact</h3>
+          <p>
+            If this policy is updated, the effective date above will be revised. For questions or
+            privacy inquiries, contact <a href="mailto:support.dartv.in@gmail.com">support.dartv.in@gmail.com</a>.
+          </p>
+        </article>
+      </div>
+    </section>
   </main>
+
+  <footer>
+    <span>© 2026 DRvalut · Zero-Knowledge Privacy Vault</span>
+    <div class="footer-links">
+      <a href="#download">Download</a>
+      <a href="#privacy">Privacy Policy</a>
+      <a href="https://github.com/supportdartv/wallet-releases" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
+      <a href="mailto:support.dartv.in@gmail.com">support.dartv.in@gmail.com</a>
+    </div>
+  </footer>
+
+  <script>
+    // 1. Scroll Progress Bar
+    const progressBar = document.getElementById("scroll-progress");
+    window.addEventListener("scroll", () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+      progressBar.style.width = `${pct}%`;
+    }, { passive: true });
+
+    // 2. Staggered Scroll-Reveal Animations
+    const revealEls = document.querySelectorAll(".reveal");
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, idx) => {
+        if (entry.isIntersecting) {
+          entry.target.style.transitionDelay = `${Math.min(idx * 65, 260)}ms`;
+          entry.target.classList.add("visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    revealEls.forEach((el) => observer.observe(el));
+
+    // 3. Cursor-Tracking Spotlight Glow on Cards
+    document.querySelectorAll(".glow-card").forEach((card) => {
+      card.addEventListener("mousemove", (e) => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty("--mx", `${e.clientX - rect.left}px`);
+        card.style.setProperty("--my", `${e.clientY - rect.top}px`);
+      });
+    });
+
+    // 4. Auto-Fetch Latest APK Direct Download from GitHub Releases
+    (async function loadLatestRelease() {
+      const repo = "supportdartv/wallet-releases";
+      const apiUrl = `https://api.github.com/repos/${repo}/releases/latest`;
+      const fallbackUrl = `https://github.com/${repo}/releases/latest`;
+
+      const heroBtn = document.getElementById("hero-download-btn");
+      const directBtn = document.getElementById("direct-apk-btn");
+      const statusEl = document.getElementById("release-status");
+      const detailsEl = document.getElementById("download-details");
+
+      try {
+        const res = await fetch(apiUrl, { headers: { Accept: "application/vnd.github+json" } });
+        if (!res.ok) throw new Error("No published release");
+        const release = await res.json();
+
+        const version = release.tag_name || release.name || "Latest";
+        const apkAsset = (release.assets || []).find(
+          (a) => a.name && a.name.toLowerCase().endsWith(".apk")
+        );
+
+        const downloadUrl = apkAsset ? apkAsset.browser_download_url : (release.html_url || fallbackUrl);
+        const sizeMB = apkAsset ? ` · ${(apkAsset.size / (1024 * 1024)).toFixed(1)} MB` : "";
+        const publishedDate = release.published_at
+          ? new Date(release.published_at).toLocaleDateString("en-IN", {
+              year: "numeric",
+              month: "short",
+              day: "numeric"
+            })
+          : "";
+
+        heroBtn.href = downloadUrl;
+        directBtn.href = downloadUrl;
+
+        if (apkAsset) {
+          heroBtn.querySelector("span").textContent = `Download ${version} APK`;
+          directBtn.textContent = `Download ${apkAsset.name}`;
+          statusEl.textContent = `Latest release: ${version}${sizeMB}${publishedDate ? " · " + publishedDate : ""}`;
+          detailsEl.innerHTML = `Direct download for <strong>${apkAsset.name}</strong> (${version}${sizeMB}) from <code>${repo}</code>.`;
+        } else {
+          heroBtn.querySelector("span").textContent = `View ${version} on GitHub`;
+          statusEl.textContent = `Latest release: ${version}${publishedDate ? " · " + publishedDate : ""}`;
+        }
+      } catch {
+        statusEl.textContent = "Hosted on GitHub Releases · Android APK";
+      }
+    })();
+  </script>
 </body>
 </html>
