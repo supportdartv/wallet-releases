@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DRvalut — Zero-Knowledge Privacy Vault for Android</title>
+  <meta name="description" content="DRvalut encrypts your private photos, videos, and documents locally with AES-256-GCM and SQLCipher, with optional hidden Google Drive appDataFolder backup." />
+  <link rel="icon" type="image/png" href="logo.png" />
+  <style>
+    :root {
+      --bg: #080d11;
+      --card: #101820;
+      --border: #20303d;
+      --text: #e8f1f5;
+      --muted: #93a7b8;
+      --accent: #38bdf8;
+      --emerald: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 32px 20px;
+    }
+    main { max-width: 760px; margin: 0 auto; }
+    header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+    header img {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+    }
+    h1 { font-size: 2rem; letter-spacing: -0.02em; }
+    .tagline { color: var(--emerald); font-size: 0.95rem; font-weight: 600; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    h2 { font-size: 1.2rem; margin-bottom: 12px; color: var(--text); }
+    p, li { color: var(--muted); font-size: 0.98rem; }
+    ul { padding-left: 20px; display: grid; gap: 8px; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .btn {
+      display: inline-block;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      background: var(--accent);
+      color: #06131c;
+    }
+    .btn.secondary {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    footer {
+      margin-top: 32px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.88rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <img src="logo.png" alt="DRvalut app icon" />
+      <div>
+        <h1>DRvalut</h1>
+        <div class="tagline">Zero-Knowledge Privacy Vault for Android</div>
+      </div>
+    </header>
+
+    <section class="card">
+      <h2>About DRvalut</h2>
+      <p>
+        DRvalut protects private photos, videos, and documents using on-device
+        zero-knowledge encryption. Your files and Master Passphrase are encrypted
+        locally on your Android device before anything is saved or backed up.
+      </p>
+      <div class="actions">
+        <!-- Update 'supportdartv' URL below with your public releases repo, e.g. https://github.com/supportdartv/<public-releases-repo>/releases/latest -->
+        <a class="btn" href="https://github.com/supportdartv">View Releases on GitHub</a>
+        <a class="btn secondary" href="privacy.html">Privacy Policy</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Security &amp; Privacy Features</h2>
+      <ul>
+        <li><strong>Zero-Knowledge Encryption:</strong> Random 256-bit Data Encryption Key (DEK) wrapped via PBKDF2-HMAC-SHA256 (210,000 iterations) and AES-256-GCM.</li>
+        <li><strong>Encrypted Local Vault:</strong> Streaming AES-256-GCM file encryption (Google Tink) and SQLCipher encrypted metadata database.</li>
+        <li><strong>Optional Hidden Google Drive Backup:</strong> Requests only the <code>drive.appdata</code> scope so encrypted backups are stored inside each user's own hidden app folder—never regular Drive files.</li>
+        <li><strong>Offline Local-Only Mode:</strong> Works completely offline without signing in to Google.</li>
+        <li><strong>Minimal Permissions:</strong> Uses Android Photo Picker and Storage Access Framework (no broad storage permissions).</li>
+        <li><strong>Capture Protection:</strong> Enforces <code>FLAG_SECURE</code> in release builds to block screenshots and screen recording.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Google API Data Usage</h2>
+      <p>
+        When a user explicitly opts into cloud backup, DRvalut uses Google Sign-In and
+        the non-sensitive <code>https://www.googleapis.com/auth/drive.appdata</code> scope
+        solely to upload, restore, and delete the user's own encrypted vault blobs inside
+        their private Google Drive <code>appDataFolder</code>. DRvalut has no backend
+        server and cannot view, sell, or share user data.
+      </p>
+    </section>
+
+    <footer>
+      <span>© 2026 DRvalut</span>
+      <span>
+        <a href="privacy.html">Privacy Policy</a> ·
+        <a href="mailto:support.dartv.in@gmail.com">support.dartv.in@gmail.com</a>
+      </span>
+    </footer>
+  </main>
+</body>
+</html>
